@@ -5,6 +5,44 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.0 — 2026-12-14
+
+### Added
+
+- Inherit main-window DSH & plugin UI settings (`localStorage`, excluding
+  `dsh.sessions.current`) when opening a new window: `lib/client.js` snapshots
+  `localStorage` and sends it via `POST /api/multi-window.open` (with automatic
+  `GET` fallback), `lib/index.js` writes `dsh-window-seed.json` into the
+  window's profile, and `lib/window-preload.js` injects it synchronously before
+  any page script executes.
+- Persist and reuse window size (`width`, `height`) and `zoomFactor` across
+  standalone windows via `window-state.json`.
+
+### Fixed
+
+- `ensureRuntime()` now verifies every Electron payload file (size and
+  mtime/inode) rather than only `version`, preventing startup crashes after
+  partial in-place DSH upgrades.
+
+## 0.1.1 — 2026-12-14
+
+### Fixed
+
+- Compatible with DSH 0.3 (`0.3.0-rc.1`): resolve the authenticated Web URL via the
+  `webserver/entry-url` Cordis event when `connection.authenticatedUrl` is absent,
+  preserving backward compatibility with older DSH releases.
+- `ensureRuntime()` now checks `DSH_NODE_EXECUTABLE` as a fallback when
+  `process.execPath` is not an Electron binary, refreshes the cached Electron
+  payload automatically when DSH upgrades Electron (falling back to a versioned
+  runtime directory if an existing window holds a file lock), and keeps
+  `resources/app/main.js` in sync on plugin upgrades.
+- `ConnectionFetchRoute.fetch` handler now returns a `Promise<Response>` to match
+  DSH 0.3's fetch route contract.
+- Declared `@deepseek-ai/dsh-client-ui-slots` and `@deepseek-ai/dsh-client-ui-primitives`
+  explicitly in `package.json` `dsh.client.inject`, added a fallback require for
+  `@deepseek-ai/dsh-client-ui-primitives/client`, and guarded `uiWorkspace.selection`
+  access in `lib/client.js`.
+
 ## 0.1.0 — 2026-11-07
 
 ### Added
